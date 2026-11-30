@@ -90,7 +90,12 @@ def fake_api(monkeypatch, tmp_path):
     [
         ("batch/batch_api_polling.py", ["--file_path", "audio.wav", "--api", "behavioral"]),
         ("batch/batch_api_polling.py", ["--file_path", "audio.wav", "--api", "deepfakes"]),
+        (
+            "batch/batch_api_polling.py",
+            ["--file_path", "audio.wav", "--api", "behavioral", "--skip_diarization"],
+        ),
         ("batch/video_deepfake_polling.py", ["--file_path", "video.mp4"]),
+        ("batch/video_deepfake_polling.py", ["--file_path", "video.mp4", "--skip_diarization"]),
         ("streaming/streaming_api_file.py", ["--file_path", "audio.wav", "--api", "behavioral"]),
         ("streaming/streaming_api_file.py", ["--file_path", "audio.wav", "--api", "deepfakes"]),
     ],
