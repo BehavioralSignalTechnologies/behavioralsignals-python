@@ -86,6 +86,10 @@ class AudioUploadParams(BaseModel):
     meta: str | None = Field(
         None, description="Metadata json containing any extra user-defined metadata"
     )
+    skip_diarization: bool = Field(
+        False,
+        description="Score the audio without diarization, in pieces of at most 15 seconds, each one utterance",
+    )
 
     # Optional: Add validation for file path
     @field_validator("file_path")
@@ -114,6 +118,10 @@ class S3UrlUploadParams(BaseModel):
     )
     meta: str | None = Field(
         None, description="Metadata json containing any extra user-defined metadata"
+    )
+    skip_diarization: bool = Field(
+        False,
+        description="Score the audio without diarization, in pieces of at most 15 seconds, each one utterance",
     )
 
     @field_validator("meta")
