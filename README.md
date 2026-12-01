@@ -123,6 +123,18 @@ process = client.behavioral.upload_audio(
 )
 ```
 
+To score a recording without diarization:
+
+```python
+process = client.behavioral.upload_audio(file_path="audio.wav", skip_diarization=True)
+```
+
+The audio is cut into the fewest equal pieces of at most 15 seconds (a 40-second recording gives three pieces of about 13.3 seconds), and each piece is scored whole as one utterance.
+Use it for recordings of a single speaker turn, such as short pre-segmented clips; for conversations keep the default.
+The result has no `diarization`, `asr` or `language` rows, so no speaker labels and no transcript, and with `embeddings=True` only the behavioral embedding (`features`) of each piece, no speaker embedding.
+`gender` and `age` come per piece, and a recording shorter than 1 second is still scored. `Deepfakes` takes the same argument.
+See [Skip diarization](https://behavioralsignals.readme.io/docs/submit-audio-file#skip-diarization).
+
 ### Behavioral outputs
 
 The Behavioral API returns **28 signals** across 10 dimensions: 22 behavioral signals and 6 speaker signals. Each label is its own signal with its own probability.
@@ -145,11 +157,11 @@ All ten dimensions are scored together on every utterance longer than 1 second, 
 Plus four scores between 0 and 1, which have no labels and are not counted in the 28:
 `intensity`, how intense the emotion is (not a score for any one emotion, even when `emotion` is `angry`), `breathiness`, how breathy the voice is, `monotony`, how monotone the delivery is (1 = monotone), and `fluency`, how fluent the speech sounds to a listener.
 The quality of the recording comes as four more scores, named `signal_quality.<output>`: `signal_quality.snr` (background noise), `signal_quality.c50` (reverberation), `signal_quality.sdr` (clipping) and `signal_quality.overall`, from 0 to 1 where 1 is clean. `overall` is mostly the worst of the three.
-In batch results, utterances of 1 second or less return only `diarization`, `asr` and `language`. When streaming, every segment gets all the signals and scores, however short it is.
-In batch results, `gender` and `age` are given per speaker: every utterance of a speaker longer than 1 second gets the same values, averaged over the file. When streaming, `gender` and `age` are estimated on each segment.
-The other tasks have open-ended values, not fixed labels: `diarization` (a speaker ID such as `SPEAKER_00`), `asr` (the transcript) and `language`. With `embeddings=True`, `features` holds the behavioral embedding.
+In batch results, utterances of 1 second or less return only `diarization`, `asr` and `language`, unless the audio was sent with `skip_diarization=True`, which returns none of the three (see above). When streaming, every segment gets all the signals and scores, however short it is.
+In batch results with diarization (the default), `gender` and `age` are given per speaker: every utterance of a speaker longer than 1 second gets the same values, averaged over the file. When streaming, `gender` and `age` are estimated on each segment.
+The other tasks have open-ended values, not fixed labels: `diarization` (a speaker ID such as `SPEAKER_00`), `asr` (the transcript) and `language`. They are not returned with `skip_diarization=True`. With `embeddings=True`, `features` holds the behavioral embedding.
 The API also detects non-verbal vocalizations: `laugh`, `sigh`, `cough`, `sneeze` and `scream`. They are not among the 28 signals: each one is returned only when it is detected, with `finalLabel` `yes`, the confidence as the `yes` probability, and its own `startTime` and `endTime` (whole seconds). An event gets the `id` of the utterance it overlaps most; an event in a pause gets an `id` of its own. See [Vocalization events](https://behavioralsignals.readme.io/docs/vocalization-events).
-All results of one utterance share its `id`, `startTime` and `endTime`, except vocalization events, which keep their own times. To split results by speaker, use the `diarization` label of each utterance. Speaker IDs are generic: the API does not say who is the agent and who is the customer.
+All results of one utterance share its `id`, `startTime` and `endTime`, except vocalization events, which keep their own times. To split results by speaker, use the `diarization` label of each utterance; with `skip_diarization=True` there is no speaker label, as the audio is not diarized ([Skip diarization](https://behavioralsignals.readme.io/docs/submit-audio-file#skip-diarization)). Speaker IDs are generic: the API does not say who is the agent and who is the customer.
 
 `neutral` means something different in each task, so always read a label together with its task: `emotion: neutral` means no clear emotion, `strength: neutral` normal energy, `positivity: neutral` neither positive nor negative, and `engagement: neutral` neither engaged nor withdrawn.
 
