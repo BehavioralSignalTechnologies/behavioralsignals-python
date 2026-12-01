@@ -347,6 +347,29 @@ def test_get_video_result_parses_both_result_lists(monkeypatch):
     assert [item.finalLabel for item in output.video_results] == ["real"]
 
 
+GET_RESULTS = [
+    lambda client: client.behavioral.get_result(pid=7),
+    lambda client: client.deepfakes.get_result(pid=7),
+    lambda client: client.deepfakes.get_video_result(pid=7),
+]
+
+
+@pytest.mark.parametrize("get_result", GET_RESULTS)
+def test_get_result_keeps_the_model_version(monkeypatch, get_result):
+    fake_requests(monkeypatch, FakeResponse(body={"pid": 7, "modelVersion": "x"}))
+    output = get_result(Client(cid="1", api_key="k"))
+    assert output.modelVersion == "x"
+    assert output.model_dump()["modelVersion"] == "x"
+
+
+@pytest.mark.parametrize("get_result", GET_RESULTS)
+def test_get_result_without_a_model_version_leaves_it_out(monkeypatch, get_result):
+    fake_requests(monkeypatch, FakeResponse(body={"pid": 7}))
+    output = get_result(Client(cid="1", api_key="k"))
+    assert output.modelVersion is None
+    assert "modelVersion" not in output.model_dump()
+
+
 def test_list_processes_parses_the_response(monkeypatch):
     body = [
         {"pid": 7, "status": 2, "name": "done.wav"},
@@ -433,6 +456,38 @@ def test_url_uploads_send_the_payload_as_json(monkeypatch, upload, extra_fields)
         **extra_fields,
     }
     assert calls[-1].headers["content-type"] == "application/json"
+
+
+@pytest.mark.parametrize(
+    "upload",
+    [
+        lambda client, file: client.behavioral.upload_audio(file_path=file, skip_diarization=True),
+        lambda client, file: client.deepfakes.upload_audio(file_path=file, skip_diarization=True),
+        lambda client, file: client.deepfakes.upload_video(file_path=file, skip_diarization=True),
+    ],
+    ids=["behavioral-audio", "deepfakes-audio", "deepfakes-video"],
+)
+def test_file_uploads_send_skip_diarization_when_set(monkeypatch, audio_file, upload):
+    calls = fake_requests(monkeypatch)
+    upload(Client(cid="1", api_key="k"), audio_file)
+    assert calls[-1].data["skipDiarization"] is True
+
+
+@pytest.mark.parametrize(
+    "upload",
+    [
+        lambda client: client.behavioral.upload_s3_presigned_url(url=S3_URL, skip_diarization=True),
+        lambda client: client.deepfakes.upload_s3_presigned_url(url=S3_URL, skip_diarization=True),
+        lambda client: client.deepfakes.upload_s3_presigned_video_url(
+            url=S3_URL, skip_diarization=True
+        ),
+    ],
+    ids=["behavioral-url", "deepfakes-url", "deepfakes-video-url"],
+)
+def test_url_uploads_send_skip_diarization_when_set(monkeypatch, upload):
+    calls = fake_requests(monkeypatch)
+    upload(Client(cid="1", api_key="k"))
+    assert calls[-1].json["skipDiarization"] is True
 
 
 @pytest.mark.parametrize(

@@ -24,6 +24,7 @@ class Behavioral(BaseClient):
         name: str | None = None,
         embeddings: bool = False,
         meta: str | None = None,
+        skip_diarization: bool = False,
     ) -> ProcessItem:
         """Uploads an audio file for processing and returns the process item.
 
@@ -32,11 +33,20 @@ class Behavioral(BaseClient):
             name (str, optional): Optional name for the job request. Defaults to filename.
             embeddings (bool): Whether to include speaker and behavioral embeddings. Defaults to False.
             meta (str, optional): Metadata json containing any extra user-defined metadata.
+            skip_diarization (bool): Score the audio without diarization: it is cut into the fewest equal
+                pieces of at most 15 seconds, each scored whole as one utterance. The result has no speaker
+                split, transcript or language, and no speaker embeddings. Defaults to False.
         Returns:
             ProcessItem: The process item containing details about the submitted process.
         """
         # Create and validate parameters
-        params = AudioUploadParams(file_path=file_path, name=name, embeddings=embeddings, meta=meta)
+        params = AudioUploadParams(
+            file_path=file_path,
+            name=name,
+            embeddings=embeddings,
+            meta=meta,
+            skip_diarization=skip_diarization,
+        )
 
         # Use provided name or default to filename
         job_name = params.name or Path(params.file_path).name
@@ -47,6 +57,9 @@ class Behavioral(BaseClient):
 
             if params.meta:
                 data["meta"] = params.meta
+
+            if params.skip_diarization:
+                data["skipDiarization"] = True
 
             data = self._send_request(
                 path=f"clients/{self.config.cid}/processes/audio",
@@ -63,6 +76,7 @@ class Behavioral(BaseClient):
         name: str | None = None,
         embeddings: bool = False,
         meta: str | None = None,
+        skip_diarization: bool = False,
     ) -> ProcessItem:
         """Uploads an S3 presigned url pointing to an audio file and returns the process item.
 
@@ -71,11 +85,20 @@ class Behavioral(BaseClient):
             name (str, optional): Optional name for the job request. Defaults to filename.
             embeddings (bool): Whether to include speaker and behavioral embeddings. Defaults to False.
             meta (str, optional): Metadata json containing any extra user-defined metadata.
+            skip_diarization (bool): Score the audio without diarization: it is cut into the fewest equal
+                pieces of at most 15 seconds, each scored whole as one utterance. The result has no speaker
+                split, transcript or language, and no speaker embeddings. Defaults to False.
         Returns:
             ProcessItem: The process item containing details about the submitted process.
         """
         # Create and validate parameters
-        params = S3UrlUploadParams(url=url, name=name, embeddings=embeddings, meta=meta)
+        params = S3UrlUploadParams(
+            url=url,
+            name=name,
+            embeddings=embeddings,
+            meta=meta,
+            skip_diarization=skip_diarization,
+        )
 
         # Use provided name or default to filename
         job_name = params.name
@@ -84,6 +107,9 @@ class Behavioral(BaseClient):
 
         if params.meta:
             payload["meta"] = params.meta
+
+        if params.skip_diarization:
+            payload["skipDiarization"] = True
 
         headers = {"content-type": "application/json"}
 

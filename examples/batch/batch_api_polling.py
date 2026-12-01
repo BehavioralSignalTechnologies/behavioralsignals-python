@@ -35,6 +35,11 @@ def parse_args():
         action="store_true",
         help="Whether to include embeddings in the output",
     )
+    parser.add_argument(
+        "--skip_diarization",
+        action="store_true",
+        help="Score the audio without diarization, in pieces of at most 15 seconds",
+    )
 
     parser.add_argument(
         "--focus",
@@ -70,7 +75,9 @@ if __name__ == "__main__":
         client: Behavioral | Deepfakes = base_client.behavioral
     else:
         client = base_client.deepfakes
-    upload_response = client.upload_audio(file_path=file_path, embeddings=args.embeddings)
+    upload_response = client.upload_audio(
+        file_path=file_path, embeddings=args.embeddings, skip_diarization=args.skip_diarization
+    )
     pid = upload_response.pid
     print(f"Sent audio for processing! Process ID (pid): {pid}")
 
