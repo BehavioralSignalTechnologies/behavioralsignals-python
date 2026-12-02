@@ -26,6 +26,7 @@ class Deepfakes(BaseClient):
         embeddings: bool = False,
         enable_generator_detection: bool = False,
         meta: str | None = None,
+        skip_diarization: bool = False,
     ) -> ProcessItem:
         """Uploads an audio file for processing and returns the process item.
 
@@ -35,6 +36,9 @@ class Deepfakes(BaseClient):
             embeddings (bool): Whether to include speaker embeddings. Defaults to False.
             enable_generator_detection (bool): Whether to include prediction for the source of the deepfake (generator model). Defaults to False.
             meta (str, optional): Metadata json containing any extra user-defined metadata.
+            skip_diarization (bool): Score the audio without diarization: it is cut into the fewest equal
+                pieces of at most 15 seconds, each scored whole as one utterance. The result has no speaker
+                split, transcript or language, and no speaker embeddings. Defaults to False.
         Returns:
             ProcessItem: The process item containing details about the submitted process.
         """
@@ -44,6 +48,7 @@ class Deepfakes(BaseClient):
             name=name,
             embeddings=embeddings,
             meta=meta,
+            skip_diarization=skip_diarization,
             enable_generator_detection=enable_generator_detection,
         )
 
@@ -61,6 +66,9 @@ class Deepfakes(BaseClient):
             if params.meta:
                 data["meta"] = params.meta
 
+            if params.skip_diarization:
+                data["skipDiarization"] = True
+
             data = self._send_request(
                 path=f"detection/clients/{self.config.cid}/processes/audio",
                 method="POST",
@@ -77,6 +85,7 @@ class Deepfakes(BaseClient):
         embeddings: bool = False,
         enable_generator_detection: bool = False,
         meta: str | None = None,
+        skip_diarization: bool = False,
     ) -> ProcessItem:
         """Uploads an S3 presigned url pointing to an audio file and returns the process item.
 
@@ -86,6 +95,9 @@ class Deepfakes(BaseClient):
             embeddings (bool): Whether to include speaker embeddings. Defaults to False.
             enable_generator_detection (bool): Whether to include prediction for the source of the deepfake (generator model). Defaults to False.
             meta (str, optional): Metadata json containing any extra user-defined metadata.
+            skip_diarization (bool): Score the audio without diarization: it is cut into the fewest equal
+                pieces of at most 15 seconds, each scored whole as one utterance. The result has no speaker
+                split, transcript or language, and no speaker embeddings. Defaults to False.
         Returns:
             ProcessItem: The process item containing details about the submitted process.
         """
@@ -95,6 +107,7 @@ class Deepfakes(BaseClient):
             name=name,
             embeddings=embeddings,
             meta=meta,
+            skip_diarization=skip_diarization,
             enable_generator_detection=enable_generator_detection,
         )
 
@@ -110,6 +123,9 @@ class Deepfakes(BaseClient):
 
         if params.meta:
             payload["meta"] = params.meta
+
+        if params.skip_diarization:
+            payload["skipDiarization"] = True
 
         headers = {"content-type": "application/json"}
 
@@ -210,6 +226,7 @@ class Deepfakes(BaseClient):
         embeddings: bool = False,
         enable_generator_detection: bool = False,
         meta: str | None = None,
+        skip_diarization: bool = False,
     ) -> ProcessItem:
         """Uploads a video file for deepfake detection and returns the process item.
 
@@ -219,6 +236,9 @@ class Deepfakes(BaseClient):
             embeddings (bool): Whether to include speaker and deepfake embeddings in the audio results. Defaults to False.
             enable_generator_detection (bool): Whether to include prediction for the source of the deepfake (generator model) in the audio results. Defaults to False.
             meta (str, optional): Metadata json containing any extra user-defined metadata.
+            skip_diarization (bool): Score the audio without diarization: it is cut into the fewest equal
+                pieces of at most 15 seconds, each scored whole as one utterance. The result has no speaker
+                split, transcript or language, and no speaker embeddings. Defaults to False.
         Returns:
             ProcessItem: The process item containing details about the submitted process.
         """
@@ -228,6 +248,7 @@ class Deepfakes(BaseClient):
             name=name,
             embeddings=embeddings,
             meta=meta,
+            skip_diarization=skip_diarization,
             enable_generator_detection=enable_generator_detection,
         )
 
@@ -245,6 +266,9 @@ class Deepfakes(BaseClient):
             if params.meta:
                 data["meta"] = params.meta
 
+            if params.skip_diarization:
+                data["skipDiarization"] = True
+
             data = self._send_request(
                 path=f"detection/clients/{self.config.cid}/processes/video",
                 method="POST",
@@ -261,6 +285,7 @@ class Deepfakes(BaseClient):
         embeddings: bool = False,
         enable_generator_detection: bool = False,
         meta: str | None = None,
+        skip_diarization: bool = False,
     ) -> ProcessItem:
         """Uploads an S3 presigned url pointing to a video file and returns the process item.
 
@@ -270,6 +295,9 @@ class Deepfakes(BaseClient):
             embeddings (bool): Whether to include speaker and deepfake embeddings in the audio results. Defaults to False.
             enable_generator_detection (bool): Whether to include prediction for the source of the deepfake (generator model) in the audio results. Defaults to False.
             meta (str, optional): Metadata json containing any extra user-defined metadata.
+            skip_diarization (bool): Score the audio without diarization: it is cut into the fewest equal
+                pieces of at most 15 seconds, each scored whole as one utterance. The result has no speaker
+                split, transcript or language, and no speaker embeddings. Defaults to False.
         Returns:
             ProcessItem: The process item containing details about the submitted process.
         """
@@ -279,6 +307,7 @@ class Deepfakes(BaseClient):
             name=name,
             embeddings=embeddings,
             meta=meta,
+            skip_diarization=skip_diarization,
             enable_generator_detection=enable_generator_detection,
         )
 
@@ -294,6 +323,9 @@ class Deepfakes(BaseClient):
 
         if params.meta:
             payload["meta"] = params.meta
+
+        if params.skip_diarization:
+            payload["skipDiarization"] = True
 
         headers = {"content-type": "application/json"}
 

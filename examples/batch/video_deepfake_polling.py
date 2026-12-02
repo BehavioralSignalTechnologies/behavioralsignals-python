@@ -26,6 +26,11 @@ def parse_args():
     parser.add_argument(
         "--output", type=str, default="video_output.json", help="Path to save the output JSON file"
     )
+    parser.add_argument(
+        "--skip_diarization",
+        action="store_true",
+        help="Score the audio track without diarization, in pieces of at most 15 seconds",
+    )
     return parser.parse_args()
 
 
@@ -38,7 +43,9 @@ if __name__ == "__main__":
     client = Client().deepfakes
 
     # Step 2. Send the video file for processing
-    upload_response = client.upload_video(file_path=file_path)
+    upload_response = client.upload_video(
+        file_path=file_path, skip_diarization=args.skip_diarization
+    )
     pid = upload_response.pid
     print(f"Sent video for processing! Process ID (pid): {pid}")
 

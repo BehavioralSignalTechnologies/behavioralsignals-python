@@ -34,6 +34,11 @@ With the `--api` argument you can specify which API to use (either `behavioral` 
 
 The results are saved to `audio_results.json` file once they are ready.
 
+Add `--skip_diarization` to score the audio without diarization: it is cut into pieces of at most 15 seconds and each piece is scored as one utterance, with no speaker labels or transcript in the results:
+```bash
+python batch_api_polling.py --file_path audio.wav --output audio_results.json --api behavioral --skip_diarization
+```
+
 For the behavioral API, add `--focus` to also get focus results for the labels you care about (`--sensitivity` is optional):
 ```bash
 python batch_api_polling.py --file_path audio.wav --output audio_results.json --focus angry,low_confidence --sensitivity high
