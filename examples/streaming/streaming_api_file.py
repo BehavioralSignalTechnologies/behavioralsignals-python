@@ -47,6 +47,11 @@ def parse_args():
         type=str,
         help="Comma-separated continuous values, e.g. valence,arousal (behavioral only)",
     )
+    parser.add_argument(
+        "--embeddings",
+        action="store_true",
+        help="Include the behavioral embeddings; needed by --focus negative_tone (behavioral only)",
+    )
 
     return parser.parse_args()
 
@@ -70,6 +75,7 @@ if __name__ == "__main__":
         continuous=args.continuous.split(",")
         if args.continuous and args.api == "behavioral"
         else None,
+        embeddings=args.embeddings and args.api == "behavioral",
     )
 
     if args.api == "behavioral":
