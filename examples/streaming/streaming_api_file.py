@@ -56,6 +56,11 @@ def parse_args():
         help="Comma-separated continuous values, e.g. valence,arousal (behavioral only)",
     )
     parser.add_argument(
+        "--embeddings",
+        action="store_true",
+        help="Include the behavioral embeddings; needed by --focus negative_tone (behavioral only)",
+    )
+    parser.add_argument(
         "--end_of_turn_after",
         type=float,
         help="Send END_OF_TURN after this many seconds of silence that follows speech",
@@ -108,6 +113,7 @@ if __name__ == "__main__":
         continuous=args.continuous.split(",")
         if args.continuous and args.api == "behavioral"
         else None,
+        embeddings=args.embeddings and args.api == "behavioral",
     )
 
     if args.api == "behavioral":

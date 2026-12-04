@@ -122,6 +122,12 @@ def test_streaming_sends_an_empty_focus_list_for_the_api_to_reject():
     assert config.HasField("focus") and list(config.focus.labels) == []
 
 
+def test_streaming_sends_feature_embedding_only_when_asked():
+    assert not StreamingOptions(encoding="LINEAR_PCM").to_pb_config().HasField("feature_embedding")
+    config = StreamingOptions(encoding="LINEAR_PCM", embeddings=True).to_pb_config()
+    assert config.feature_embedding
+
+
 def test_streaming_sends_continuous_only_when_asked():
     assert list(StreamingOptions(encoding="LINEAR_PCM").to_pb_config().continuous) == []
     config = StreamingOptions(
