@@ -322,12 +322,6 @@ class ResultItem(_SerializableModel):
         description="Diarization only, present when the segment has overlapping speech: the intervals where two or more speakers talk at once, with all speakers active in each.",
     )
 
-    @field_validator("overlapSegments", mode="before")
-    @classmethod
-    def _no_empty_overlap(cls, value: Any) -> Any:
-        # streaming sends every result with an empty list; batch leaves the field out
-        return value or None
-
     @computed_field  # type: ignore[prop-decorator]
     @property
     def st(self) -> float | None:
