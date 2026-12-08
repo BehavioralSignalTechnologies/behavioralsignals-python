@@ -48,6 +48,11 @@ class StreamingOptions(BaseModel):
         description="Behavioral only. Continuous values, e.g. ['valence', 'arousal']. "
         "Adds a 'continuous_<name>' result with a score in [-1, 1].",
     )
+    embeddings: bool = Field(
+        default=False,
+        description="Behavioral only. Include the behavioral embedding of each segment and utterance "
+        "('features' results). Needed by the 'negative_tone' focus label.",
+    )
 
     def to_pb_config(self) -> pb.AudioConfig:
         """Convert the level to a protobuf Level enum."""
@@ -66,6 +71,8 @@ class StreamingOptions(BaseModel):
             config.focus.sensitivity = self.sensitivity
         if self.continuous is not None:
             config.continuous.extend(self.continuous)
+        if self.embeddings:
+            config.feature_embedding = True
         return config
 
 
