@@ -11,9 +11,9 @@
 | src/behavioralsignals/configuration.py |       18 |        1 |        2 |        1 |     90% |        24 |
 | src/behavioralsignals/deepfakes.py     |       91 |        4 |       20 |        4 |     93% |67, 125, 267, 325 |
 | src/behavioralsignals/mcp\_server.py   |      154 |        4 |       28 |        2 |     97% |21-22, 156-\>167, 172, 335 |
-| src/behavioralsignals/models.py        |      185 |       14 |       18 |        3 |     92% |106, 113-116, 138-141, 187, 191, 241, 252-253 |
+| src/behavioralsignals/models.py        |      192 |       14 |       18 |        3 |     92% |106, 113-116, 138-141, 187, 191, 241, 252-253 |
 | src/behavioralsignals/utils.py         |       19 |        0 |        4 |        0 |    100% |           |
-| **TOTAL**                              |  **670** |   **26** |  **124** |   **13** | **95%** |           |
+| **TOTAL**                              |  **677** |   **26** |  **124** |   **13** | **95%** |           |
 
 
 ## Setup coverage badge
