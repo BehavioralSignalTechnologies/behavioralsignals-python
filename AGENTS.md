@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Python SDK for the [Behavioral Signals API](https://behavioralsignals.readme.io/): voice behavior
+Python SDK for the [Behavioral Signals API](https://docs.behavioralsignals.com/): voice behavior
 analysis and audio/video deepfake detection, plus an optional MCP server. Setup, code style and
 pull request steps are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
