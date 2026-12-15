@@ -8,7 +8,7 @@
 
 [![Discord](https://badgen.net/discord/members/fxjRrbMH3Q/?color=8978cc&icon=discord)](https://discord.com/invite/fxjRrbMH3Q)
 [![Twitter](https://badgen.net/badge/b/behavioralsignals/icon?icon=twitter&label&color=black)](https://x.com/behaviorsignals)
-[![readme.io](https://badgen.net/badge/readme.io/Documentation/?color=black)](https://behavioralsignals.readme.io/)
+[![readme.io](https://badgen.net/badge/readme.io/Documentation/?color=black)](https://docs.behavioralsignals.com/)
 [![CI](https://github.com/BehavioralSignalTechnologies/behavioralsignals-python/actions/workflows/ci.yml/badge.svg)](https://github.com/BehavioralSignalTechnologies/behavioralsignals-python/actions/workflows/ci.yml)
 [![Coverage](https://raw.githubusercontent.com/BehavioralSignalTechnologies/behavioralsignals-python/python-coverage-comment-action-data/badge.svg)](https://github.com/BehavioralSignalTechnologies/behavioralsignals-python/tree/python-coverage-comment-action-data)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
@@ -23,11 +23,11 @@
 
 </div>
 
-Official Python SDK for the [Behavioral Signals API](https://behavioralsignals.readme.io/).
+Official Python SDK for the [Behavioral Signals API](https://docs.behavioralsignals.com/).
 
 Estimate behavioral signals from speech and detect deepfake speech using batch and real-time audio APIs. Experimental video deepfake detection is also available in batch mode.
 
-[Python SDK Documentation](https://behavioralsignals.readme.io/docs/behavioral-signals-python-sdk) ·
+[Python SDK Documentation](https://docs.behavioralsignals.com/docs/behavioral-signals-python-sdk) ·
 [Examples](examples/) ·
 [PyPI](https://pypi.org/project/behavioralsignals/) ·
 [Contributing](CONTRIBUTING.md)
@@ -136,7 +136,7 @@ The audio is cut into the fewest equal pieces of at most 15 seconds (a 40-second
 Use it for recordings of a single speaker turn, such as short pre-segmented clips; for conversations keep the default.
 The result has no `diarization`, `asr` or `language` rows, so no speaker labels and no transcript, and with `embeddings=True` only the behavioral embedding (`features`) of each piece, no speaker embedding.
 `gender` and `age` come per piece, and a recording shorter than 1 second is still scored. `Deepfakes` takes the same argument.
-See [Skip diarization](https://behavioralsignals.readme.io/docs/submit-audio-file#skip-diarization).
+See [Skip diarization](https://docs.behavioralsignals.com/docs/submit-audio-file#skip-diarization).
 
 ### Behavioral outputs
 
@@ -163,8 +163,8 @@ The quality of the recording comes as four more scores, named `signal_quality.<o
 In batch results, utterances of 1 second or less return only `diarization`, `asr` and `language`, unless the audio was sent with `skip_diarization=True`, which returns none of the three (see above). When streaming, every segment gets all the signals and scores, however short it is.
 In batch results with diarization (the default), `gender` and `age` are given per speaker: every utterance of a speaker longer than 1 second gets the same values, averaged over the file. When streaming, `gender` and `age` are estimated on each segment.
 The other tasks have open-ended values, not fixed labels: `diarization` (a speaker ID such as `SPEAKER_00`), `asr` (the transcript) and `language`. They are not returned with `skip_diarization=True`. With `embeddings=True`, `features` holds the behavioral embedding.
-The API also detects non-verbal vocalizations: `laugh`, `sigh`, `cough`, `sneeze` and `scream`. They are not among the 28 signals: each one is returned only when it is detected, with `finalLabel` `yes`, the confidence as the `yes` probability, and its own `startTime` and `endTime` (whole seconds). An event gets the `id` of the utterance it overlaps most; an event in a pause gets an `id` of its own. See [Vocalization events](https://behavioralsignals.readme.io/docs/vocalization-events).
-All results of one utterance share its `id`, `startTime` and `endTime`, except vocalization events, which keep their own times. To split results by speaker, use the `diarization` label of each utterance; with `skip_diarization=True` there is no speaker label, as the audio is not diarized ([Skip diarization](https://behavioralsignals.readme.io/docs/submit-audio-file#skip-diarization)). Speaker IDs are generic: the API does not say who is the agent and who is the customer.
+The API also detects non-verbal vocalizations: `laugh`, `sigh`, `cough`, `sneeze` and `scream`. They are not among the 28 signals: each one is returned only when it is detected, with `finalLabel` `yes`, the confidence as the `yes` probability, and its own `startTime` and `endTime` (whole seconds). An event gets the `id` of the utterance it overlaps most; an event in a pause gets an `id` of its own. See [Vocalization events](https://docs.behavioralsignals.com/docs/vocalization-events).
+All results of one utterance share its `id`, `startTime` and `endTime`, except vocalization events, which keep their own times. To split results by speaker, use the `diarization` label of each utterance; with `skip_diarization=True` there is no speaker label, as the audio is not diarized ([Skip diarization](https://docs.behavioralsignals.com/docs/submit-audio-file#skip-diarization)). Speaker IDs are generic: the API does not say who is the agent and who is the customer.
 The `diarization` result has a probability for every speaker of the recording, highest first, which says how sure the API is about the speaker of that utterance. When two or more speakers talk at once inside the utterance, it also has `overlapDuration` (seconds), `overlapRatio` (share of the utterance) and `overlapSegments`, the intervals with the speakers active in each (requires API 5.16.0).
 
 `neutral` means something different in each task, so always read a label together with its task: `emotion: neutral` means no clear emotion, `strength: neutral` normal energy, `positivity: neutral` neither positive nor negative, and `engagement: neutral` neither engaged nor withdrawn.
@@ -197,7 +197,7 @@ The API can also return a valence and an arousal score directly: see [Continuous
 
 All probabilities are model estimates: use them to compare utterances and follow trends, not as exact measurements.
 
-See [Definition of behaviors](https://behavioralsignals.readme.io/docs/definition-of-behaviors) for what each signal means.
+See [Definition of behaviors](https://docs.behavioralsignals.com/docs/definition-of-behaviors) for what each signal means.
 
 ## Deepfake Detection
 
@@ -240,7 +240,7 @@ process = client.deepfakes.upload_audio(
 )
 ```
 
-See the [generator detection documentation](https://behavioralsignals.readme.io/docs/generator-detection) for details and supported generators.
+See the [generator detection documentation](https://docs.behavioralsignals.com/docs/generator-detection) for details and supported generators.
 
 ### Experimental Video Deepfake Detection
 
@@ -267,7 +267,7 @@ print_results(result.video_results)
 
 You can also submit a video using an S3 presigned URL with `upload_s3_presigned_video_url()` and inspect video processes using `list_video_processes()` and `get_video_process()`.
 
-See the [video deepfake documentation](https://behavioralsignals.readme.io/docs/submit-a-file-for-processing) for supported formats, limits, and the current experimental status.
+See the [video deepfake documentation](https://docs.behavioralsignals.com/docs/submit-a-file-for-processing) for supported formats, limits, and the current experimental status.
 
 ## Streaming
 
@@ -300,7 +300,7 @@ for result in client.behavioral.stream_audio(
 
 `chunk_size` is specified in **seconds**, so `0.25` corresponds to 250 ms.
 
-Behavioral streams also return [vocalization events](https://behavioralsignals.readme.io/docs/vocalization-events) (`laugh`, `sigh`, `cough`, `sneeze`, `scream`) when they are detected, at both levels: with the segment or utterance they happen in, or in a result of their own during a pause. With the default `level` you receive each event once per level.
+Behavioral streams also return [vocalization events](https://docs.behavioralsignals.com/docs/vocalization-events) (`laugh`, `sigh`, `cough`, `sneeze`, `scream`) when they are detected, at both levels: with the segment or utterance they happen in, or in a result of their own during a pause. With the default `level` you receive each event once per level.
 
 `stream_audio()` can also accept your own `Iterator[bytes]`, for example from a microphone or live call.
 
@@ -318,7 +318,7 @@ for result in client.deepfakes.stream_audio(
     print_results(result.results)
 ```
 
-See the [streaming examples](examples/streaming/) and [streaming documentation](https://behavioralsignals.readme.io/docs/streaming-using-python-sdk) for more.
+See the [streaming examples](examples/streaming/) and [streaming documentation](https://docs.behavioralsignals.com/docs/streaming-using-python-sdk) for more.
 
 ## Focus
 
@@ -390,7 +390,7 @@ Each value is a result with `task="continuous_valence"` or `"continuous_arousal"
 
 `behavioralsignals.utils` also has two helpers: `make_audio_stream(file_path, chunk_size=0.25)` turns an audio file into chunks for `stream_audio()`, and `print_results(items)` prints result rows as shown in [Analyze audio](#analyze-audio).
 
-For detailed parameters and result schemas, see the [full API documentation](https://behavioralsignals.readme.io/).
+For detailed parameters and result schemas, see the [full API documentation](https://docs.behavioralsignals.com/).
 
 ### Delete a process
 
@@ -560,13 +560,13 @@ behavioralsignals-mcp
 
 ## Documentation and Examples
 
-- [Python SDK Documentation](https://behavioralsignals.readme.io/docs/behavioral-signals-python-sdk)
-- [Full API Documentation](https://behavioralsignals.readme.io/)
-- [Streaming with the Python SDK](https://behavioralsignals.readme.io/docs/streaming-using-python-sdk)
-- [Video Deepfake Detection](https://behavioralsignals.readme.io/docs/submit-a-file-for-processing)
+- [Python SDK Documentation](https://docs.behavioralsignals.com/docs/behavioral-signals-python-sdk)
+- [Full API Documentation](https://docs.behavioralsignals.com/)
+- [Streaming with the Python SDK](https://docs.behavioralsignals.com/docs/streaming-using-python-sdk)
+- [Video Deepfake Detection](https://docs.behavioralsignals.com/docs/submit-a-file-for-processing)
 - [Batch Examples](examples/batch/)
 - [Streaming Examples](examples/streaming/)
-- [AI-friendly Documentation (`llms.txt`)](https://behavioralsignals.readme.io/llms.txt)
+- [AI-friendly Documentation (`llms.txt`)](https://docs.behavioralsignals.com/llms.txt)
 
 ## Contributing
 

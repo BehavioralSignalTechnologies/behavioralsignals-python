@@ -49,7 +49,7 @@ behavioralsignals-mcp = "behavioralsignals.mcp_server:main"
 
 [project.urls]
 Homepage = "https://behavioralsignals.com/"
-Documentation = "https://behavioralsignals.readme.io/"
+Documentation = "https://docs.behavioralsignals.com/"
 Repository = "https://github.com/BehavioralSignalTechnologies/behavioralsignals-python"
 Issues = "https://github.com/BehavioralSignalTechnologies/behavioralsignals-python/issues"
 Changelog = "https://github.com/BehavioralSignalTechnologies/behavioralsignals-python/releases"
