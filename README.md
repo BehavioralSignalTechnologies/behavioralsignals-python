@@ -5,15 +5,15 @@
 | Name                                   |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
 |--------------------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
 | src/behavioralsignals/\_\_init\_\_.py  |       11 |        0 |        0 |        0 |    100% |           |
-| src/behavioralsignals/base.py          |      111 |        1 |       32 |        1 |     99% |       174 |
-| src/behavioralsignals/behavioral.py    |       60 |        2 |       16 |        2 |     95% |   59, 109 |
+| src/behavioralsignals/base.py          |      123 |        1 |       38 |        1 |     99% |       194 |
+| src/behavioralsignals/behavioral.py    |       62 |        2 |       16 |        2 |     95% |   59, 109 |
 | src/behavioralsignals/client.py        |       21 |        0 |        4 |        0 |    100% |           |
-| src/behavioralsignals/configuration.py |       18 |        1 |        2 |        1 |     90% |        24 |
-| src/behavioralsignals/deepfakes.py     |       91 |        4 |       20 |        4 |     93% |67, 125, 267, 325 |
+| src/behavioralsignals/configuration.py |       21 |        1 |        4 |        1 |     92% |        26 |
+| src/behavioralsignals/deepfakes.py     |       95 |        4 |       20 |        4 |     93% |67, 125, 288, 346 |
 | src/behavioralsignals/mcp\_server.py   |      154 |        4 |       28 |        2 |     97% |21-22, 156-\>167, 172, 335 |
-| src/behavioralsignals/models.py        |      192 |       14 |       18 |        3 |     92% |106, 113-116, 138-141, 187, 191, 241, 252-253 |
+| src/behavioralsignals/models.py        |      193 |       14 |       18 |        3 |     92% |107, 114-117, 139-142, 188, 192, 242, 253-254 |
 | src/behavioralsignals/utils.py         |       19 |        0 |        4 |        0 |    100% |           |
-| **TOTAL**                              |  **677** |   **26** |  **124** |   **13** | **95%** |           |
+| **TOTAL**                              |  **699** |   **26** |  **132** |   **13** | **95%** |           |
 
 
 ## Setup coverage badge
