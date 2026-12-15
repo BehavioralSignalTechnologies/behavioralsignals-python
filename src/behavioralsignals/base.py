@@ -95,7 +95,8 @@ class BaseClient:
 
         Args:
             cid (str or int, optional): Your client ID. Defaults to the BEHAVIORALSIGNALS_CID
-                environment variable.
+                environment variable. Not needed: without it, the API takes the client from
+                your API key.
             api_key (str, optional): Your API key. Defaults to the BEHAVIORALSIGNALS_API_KEY
                 environment variable.
             timeout (float or tuple, optional): Seconds to wait on each HTTP request, as one number
@@ -105,11 +106,13 @@ class BaseClient:
                 Defaults to (10, 300).
 
         Raises:
-            ValueError: If cid or api_key is not passed and its environment variable is not set.
+            ValueError: If api_key is not passed and its environment variable is not set.
             BehavioralSignalsError: If the API rejects the credentials.
         """
+        if cid is None:
+            cid = os.environ.get("BEHAVIORALSIGNALS_CID") or None
         self.config = Configuration(
-            cid=_value_or_env(cid, "cid", "BEHAVIORALSIGNALS_CID"),
+            cid=None if cid is None else str(cid),
             api_key=_value_or_env(api_key, "api_key", "BEHAVIORALSIGNALS_API_KEY"),
             timeout=timeout,
             upload_timeout=upload_timeout,
@@ -137,9 +140,22 @@ class BaseClient:
         return response.json()
 
     def _authenticate(self):
+        if self.config.cid is None:
+            # /auth needs the client ID; listing one process checks the API key alone
+            return self._send_request(path="processes", method="GET", data={"pageSize": 1})
         headers = self._get_default_headers()
         headers["X-Auth-Client"] = self.config.cid
         return self._send_request(path="auth", method="GET", headers=headers)
+
+    @property
+    def _client_path(self) -> str:
+        """The start of a job path: "clients/<cid>/" with a client ID, nothing without one."""
+        return "" if self.config.cid is None else f"clients/{self.config.cid}/"
+
+    @property
+    def _stream_cid(self) -> int:
+        """The client ID of a stream; 0 tells the API to take it from the API key."""
+        return 0 if self.config.cid is None else int(self.config.cid)
 
     def _send_request(
         self,
@@ -169,6 +185,10 @@ class BaseClient:
                 files=files,
                 json=json,
                 timeout=self.config.upload_timeout,
+            )
+        elif method == "DELETE":
+            response = self.session.delete(
+                url, headers=headers, params=data, timeout=self.config.timeout
             )
         else:
             raise ValueError(f"Unsupported method: {method}")

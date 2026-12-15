@@ -56,14 +56,13 @@ Requires Python 3.10 or later.
 
 Create an account and API key in the [Behavioral Signals portal](https://portal.behavioralsignals.com/).
 
-Set your client ID (CID) and API key as environment variables:
+Set your API key as an environment variable:
 
 ```bash
-export BEHAVIORALSIGNALS_CID="your_cid"
 export BEHAVIORALSIGNALS_API_KEY="your_api_key"
 ```
 
-The SDK will pick them up automatically:
+The SDK will pick it up automatically:
 
 ```python
 from behavioralsignals import Client
@@ -71,11 +70,15 @@ from behavioralsignals import Client
 client = Client()
 ```
 
-You can also pass the credentials directly:
+You can also pass the key directly:
 
 ```python
-client = Client("your_cid", "your_api_key")
+client = Client(api_key="your_api_key")
 ```
+
+The API key is enough: the API knows which client it belongs to. A client ID (CID) still works if you
+pass one, as `Client("your_cid", "your_api_key")` or the `BEHAVIORALSIGNALS_CID` environment variable,
+but you don't need it.
 
 ### Analyze audio
 
@@ -375,6 +378,7 @@ Each value is a result with `task="continuous_valence"` or `"continuous_arousal"
 | `get_result(pid)` | Returns the results of a finished process. Behavioral also takes `focus`, `sensitivity` and `continuous` |
 | `get_process(pid)` | Returns a process and its current status |
 | `list_processes(...)` | Lists audio processes |
+| `delete_process(pid, keep_results=False)` | Deletes a finished process: its stored file and, unless `keep_results=True`, its results (see [Delete a process](#delete-a-process)) |
 | `stream_audio(audio_stream, options)` | Streams audio and yields results as they arrive. The iterator can also yield `END_OF_TURN` when the caller's turn has ended (see [Streaming](#streaming)). Call `cancel()` on what it returns to stop the stream |
 | `upload_video(file_path, ...)` | Deepfakes only: uploads a video file |
 | `upload_s3_presigned_video_url(url, ...)` | Deepfakes only: submits video using an S3 presigned URL |
@@ -382,10 +386,26 @@ Each value is a result with `task="continuous_valence"` or `"continuous_arousal"
 | `get_video_result(pid)` | Deepfakes only: returns the results of a finished video process |
 | `get_video_process(pid)` | Deepfakes only: returns a video process and its status |
 | `list_video_processes(...)` | Deepfakes only: lists video processes |
+| `delete_video_process(pid, keep_results=False)` | Deepfakes only: deletes a finished video process |
 
 `behavioralsignals.utils` also has two helpers: `make_audio_stream(file_path, chunk_size=0.25)` turns an audio file into chunks for `stream_audio()`, and `print_results(items)` prints result rows as shown in [Analyze audio](#analyze-audio).
 
 For detailed parameters and result schemas, see the [full API documentation](https://behavioralsignals.readme.io/).
+
+### Delete a process
+
+Once a process has finished, you can delete it:
+
+```python
+client.behavioral.delete_process(process.pid)  # the stored file and the results
+client.behavioral.delete_process(process.pid, keep_results=True)  # only the stored file
+```
+
+The process ID, date, duration and status stay, for billing. Without `keep_results`, the process
+then has status -4 (`ProcessStatus.DELETED` in `behavioralsignals.models`), and getting its results
+raises `BehavioralSignalsError` with status code 410. With `keep_results=True`, the status and the
+results stay. Deleting a process that is still pending or processing raises
+`BehavioralSignalsError` with status code 409.
 
 ## Timeouts and Error Handling
 
@@ -449,15 +469,14 @@ The SDK includes an [MCP](https://modelcontextprotocol.io/) server (available si
 
 The setups below start the server with `uvx`, so install [uv](https://docs.astral.sh/uv/) first.
 
-The server reads credentials from `BEHAVIORALSIGNALS_CID` and `BEHAVIORALSIGNALS_API_KEY`. Your assistant starts the server, so provide them in the assistant's MCP configuration as shown below.
+The server reads your API key from `BEHAVIORALSIGNALS_API_KEY`. Your assistant starts the server, so provide it in the assistant's MCP configuration as shown below.
 
 ### Claude Code
 
-With the two variables set in your shell, run:
+With the variable set in your shell, run:
 
 ```bash
-claude mcp add --env BEHAVIORALSIGNALS_CID="$BEHAVIORALSIGNALS_CID" \
-  --env BEHAVIORALSIGNALS_API_KEY="$BEHAVIORALSIGNALS_API_KEY" --transport stdio \
+claude mcp add --env BEHAVIORALSIGNALS_API_KEY="$BEHAVIORALSIGNALS_API_KEY" --transport stdio \
   behavioralsignals -- uvx --python ">=3.10" --from "behavioralsignals[mcp]" behavioralsignals-mcp
 ```
 
@@ -465,11 +484,10 @@ This adds the server to the current project only. Your key stays out of your she
 
 ### Codex
 
-With the two variables set in your shell, run:
+With the variable set in your shell, run:
 
 ```bash
-codex mcp add behavioralsignals --env BEHAVIORALSIGNALS_CID="$BEHAVIORALSIGNALS_CID" \
-  --env BEHAVIORALSIGNALS_API_KEY="$BEHAVIORALSIGNALS_API_KEY" \
+codex mcp add behavioralsignals --env BEHAVIORALSIGNALS_API_KEY="$BEHAVIORALSIGNALS_API_KEY" \
   -- uvx --python ">=3.10" --from "behavioralsignals[mcp]" behavioralsignals-mcp
 ```
 
@@ -492,7 +510,6 @@ Add this to `claude_desktop_config.json` (Claude Desktop: **Settings > Developer
         "behavioralsignals-mcp"
       ],
       "env": {
-        "BEHAVIORALSIGNALS_CID": "your_cid",
         "BEHAVIORALSIGNALS_API_KEY": "your_api_key"
       }
     }
