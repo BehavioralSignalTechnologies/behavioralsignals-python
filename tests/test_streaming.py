@@ -96,6 +96,17 @@ def test_stream_audio_sends_end_of_turn_as_its_own_message(monkeypatch, cls):
     assert (marker.cid, marker.x_auth_token) == (123, "secret")
 
 
+@pytest.mark.parametrize("cls", [Behavioral, Deepfakes])
+def test_stream_without_a_cid_sends_cid_0(monkeypatch, cls):
+    channel = fake_channel(monkeypatch)
+    client = cls.__new__(cls)
+    client.config = Configuration(api_key="secret")
+    options = StreamingOptions(encoding="LINEAR_PCM", sample_rate=8000)
+    list(client.stream_audio(audio_stream=iter([b"aa"]), options=options))
+    # 0 tells the API to take the client from the API key
+    assert {(message.cid, message.x_auth_token) for message in channel.sent} == {(0, "secret")}
+
+
 def test_stream_audio_sends_the_credentials_on_every_message(monkeypatch):
     channel = fake_channel(monkeypatch)
     stream_audio(Behavioral)

@@ -62,7 +62,7 @@ class Behavioral(BaseClient):
                 data["skipDiarization"] = True
 
             data = self._send_request(
-                path=f"clients/{self.config.cid}/processes/audio",
+                path=f"{self._client_path}processes/audio",
                 method="POST",
                 files=files,
                 data=data,
@@ -114,7 +114,7 @@ class Behavioral(BaseClient):
         headers = {"content-type": "application/json"}
 
         response = self._send_request(
-            path=f"clients/{self.config.cid}/processes/s3-presigned-url",
+            path=f"{self._client_path}processes/s3-presigned-url",
             method="POST",
             json=payload,
             headers=headers,
@@ -147,7 +147,7 @@ class Behavioral(BaseClient):
         ).model_dump(by_alias=True, exclude_none=True)
 
         data = self._send_request(
-            path=f"clients/{self.config.cid}/processes",
+            path=f"{self._client_path}processes",
             method="GET",
             data=query_params,
         )
@@ -164,7 +164,7 @@ class Behavioral(BaseClient):
         """
 
         data = self._send_request(
-            path=f"clients/{self.config.cid}/processes/{pid}",
+            path=f"{self._client_path}processes/{pid}",
             method="GET",
         )
 
@@ -195,7 +195,7 @@ class Behavioral(BaseClient):
         if continuous is not None:
             params["continuous"] = ",".join(continuous)
         data = self._send_request(
-            path=f"clients/{self.config.cid}/processes/{pid}/results",
+            path=f"{self._client_path}processes/{pid}/results",
             method="GET",
             data=params or None,
         )
@@ -230,6 +230,27 @@ class Behavioral(BaseClient):
         self._wait_for_process(self.get_process, pid, timeout)
         return self.get_result(pid, focus, sensitivity, continuous)
 
+    def delete_process(self, pid: int, keep_results: bool = False) -> None:
+        """Deletes a finished process.
+
+        Deletes the stored file and, unless `keep_results` is True, the results, name, source and meta.
+        The process ID, date, duration and status stay, for billing. Without `keep_results`, the
+        process then has status `ProcessStatus.DELETED` (-4), and getting its results fails with
+        status code 410.
+
+        Args:
+            pid (int): The process ID to delete.
+            keep_results (bool): Delete only the stored file and keep the results. Defaults to False.
+        Raises:
+            BehavioralSignalsError: With status code 409 if the process is still pending or
+                processing, 404 if there is no such process.
+        """
+        self._send_request(
+            path=f"{self._client_path}processes/{pid}",
+            method="DELETE",
+            data={"keepResults": "true"} if keep_results else None,
+        )
+
     def stream_audio(
         self, audio_stream: Iterator[bytes | EndOfTurn], options: StreamingOptions
     ) -> StreamingResults:
@@ -238,7 +259,7 @@ class Behavioral(BaseClient):
             # the audio configuration and authentication details
             audio_config = options.to_pb_config()
             req = pb.AudioStream(
-                cid=int(self.config.cid),
+                cid=self._stream_cid,
                 x_auth_token=self.config.api_key,
                 config=audio_config,
             )
@@ -247,13 +268,13 @@ class Behavioral(BaseClient):
             for chunk in audio_stream:
                 if isinstance(chunk, EndOfTurn):
                     yield pb.AudioStream(
-                        cid=int(self.config.cid),
+                        cid=self._stream_cid,
                         x_auth_token=self.config.api_key,
                         end_of_turn=True,
                     )
                     continue
                 yield pb.AudioStream(
-                    cid=int(self.config.cid),
+                    cid=self._stream_cid,
                     x_auth_token=self.config.api_key,
                     audio_content=chunk,
                 )

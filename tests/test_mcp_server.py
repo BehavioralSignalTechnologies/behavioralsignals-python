@@ -307,7 +307,7 @@ async def test_missing_credentials_reach_the_model(monkeypatch):
     monkeypatch.delenv("BEHAVIORALSIGNALS_CID", raising=False)
     monkeypatch.delenv("BEHAVIORALSIGNALS_API_KEY", raising=False)
     is_error, text = await call("get_result", pid=7, analysis="behavioral")
-    assert is_error and "BEHAVIORALSIGNALS_CID" in text
+    assert is_error and "BEHAVIORALSIGNALS_API_KEY" in text
 
 
 def test_sdk_import_does_not_load_mcp():

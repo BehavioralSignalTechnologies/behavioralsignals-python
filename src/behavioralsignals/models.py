@@ -18,6 +18,7 @@ class ProcessStatus(IntEnum):
     COMPLETED = 2
     FAILED = -1
     INSUFFICIENT_CREDITS = -2
+    DELETED = -4
 
 
 class APIError(BaseModel):

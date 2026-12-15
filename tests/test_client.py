@@ -51,8 +51,12 @@ def fake_requests(monkeypatch, response=None):
     def fake_post(self, url, **kwargs):
         return record("POST", url, kwargs)
 
+    def fake_delete(self, url, **kwargs):
+        return record("DELETE", url, kwargs)
+
     monkeypatch.setattr(requests.Session, "get", fake_get)
     monkeypatch.setattr(requests.Session, "post", fake_post)
+    monkeypatch.setattr(requests.Session, "delete", fake_delete)
     return calls
 
 
@@ -138,10 +142,66 @@ def test_passed_credentials_win_over_env(monkeypatch):
     assert (client.config.cid, client.config.api_key) == ("456", "passed-key")
 
 
-def test_missing_cid_raises_clear_error(monkeypatch, no_env_credentials):
+def test_without_a_cid_the_api_key_alone_is_used(monkeypatch, no_env_credentials, audio_file):
+    calls = fake_requests(monkeypatch)
+    client = Client(api_key="k")
+    assert client.config.cid is None
+    # The credentials are checked by listing one process; /auth needs the client ID
+    assert (calls[0].url, calls[0].params) == (f"{API_URL}/processes", {"pageSize": 1})
+    assert "X-Auth-Client" not in calls[0].headers
+
+    behavioral, deepfakes = client.behavioral, client.deepfakes
+    behavioral.get_process(7)
+    deepfakes.upload_audio(file_path=audio_file)
+    deepfakes.get_video_process(7)
+    assert [call.url for call in calls[-3:]] == [
+        f"{API_URL}/processes/7",
+        f"{API_URL}/detection/processes/audio",
+        f"{API_URL}/detection/processes/video/7",
+    ]
+    assert all(call.headers["X-Auth-Token"] == "k" for call in calls)
+
+
+def test_with_a_cid_the_client_paths_and_auth_are_unchanged(monkeypatch, no_env_credentials):
+    calls = fake_requests(monkeypatch)
+    client = Client(cid="1", api_key="k")
+    client.behavioral.get_process(7)
+    assert calls[0].url == f"{API_URL}/auth"
+    assert calls[0].headers["X-Auth-Client"] == "1"
+    assert calls[-1].url == f"{API_URL}/clients/1/processes/7"
+
+
+@pytest.mark.parametrize(
+    ("api", "method", "detection", "path"),
+    [
+        ("behavioral", "delete_process", "", "processes/7"),
+        ("deepfakes", "delete_process", "detection/", "processes/7"),
+        ("deepfakes", "delete_video_process", "detection/", "processes/video/7"),
+    ],
+)
+@pytest.mark.parametrize(("cid", "client_path"), [(None, ""), ("1", "clients/1/")])
+def test_delete_sends_delete_to_the_process(
+    monkeypatch, no_env_credentials, api, method, detection, path, cid, client_path
+):
+    calls = fake_requests(monkeypatch, FakeResponse(body={"code": 200, "message": "deleted"}))
+    delete = getattr(getattr(Client(cid=cid, api_key="k"), api), method)
+    expected = f"{API_URL}/{detection}{client_path}{path}"
+
+    assert delete(7) is None
+    assert (calls[-1].method, calls[-1].url, calls[-1].params) == ("DELETE", expected, None)
+    assert calls[-1].timeout == (10.0, 60.0)
+
+    delete(7, keep_results=True)
+    assert calls[-1].params == {"keepResults": "true"}
+
+
+def test_delete_of_a_running_process_raises(monkeypatch):
     fake_requests(monkeypatch)
-    with pytest.raises(ValueError, match="BEHAVIORALSIGNALS_CID"):
-        Client(api_key="k")
+    client = Client(cid="1", api_key="k")
+    fake_requests(monkeypatch, FakeResponse(409, body={"code": 409, "message": "still processing"}))
+    with pytest.raises(BehavioralSignalsError, match="still processing") as error:
+        client.behavioral.delete_process(7)
+    assert error.value.status_code == 409
 
 
 def test_missing_api_key_raises_clear_error(monkeypatch, no_env_credentials):
