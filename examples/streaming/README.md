@@ -58,9 +58,9 @@ For the behavioral API, add `--focus` to also get focus results for the labels y
 python streaming_api_file.py --file_path audio.wav --output results.json --response_level all --focus angry,low_confidence --sensitivity high
 ```
 
-`--focus negative_tone` also needs `--embeddings`, and a response level of `utterance` or `all`:
+`--focus negative_tone` needs a response level of `utterance` or `all`:
 ```bash
-python streaming_api_file.py --file_path audio.wav --output results.json --response_level all --focus negative_tone --embeddings
+python streaming_api_file.py --file_path audio.wav --output results.json --response_level all --focus negative_tone
 ```
 
 Add `--continuous` to also get continuous valence and arousal for every utterance and segment:

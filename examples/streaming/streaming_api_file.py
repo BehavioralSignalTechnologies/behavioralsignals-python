@@ -58,7 +58,7 @@ def parse_args():
     parser.add_argument(
         "--embeddings",
         action="store_true",
-        help="Include the behavioral embeddings; needed by --focus negative_tone (behavioral only)",
+        help="Include the behavioral embeddings (behavioral only)",
     )
     parser.add_argument(
         "--end_of_turn_after",

@@ -52,7 +52,7 @@ class StreamingOptions(BaseModel):
     embeddings: bool = Field(
         default=False,
         description="Behavioral only. Include the behavioral embedding of each segment and utterance "
-        "('features' results). Needed by the 'negative_tone' focus label.",
+        "('features' results).",
     )
 
     def to_pb_config(self) -> pb.AudioConfig:

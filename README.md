@@ -337,13 +337,13 @@ options = StreamingOptions(sample_rate=sample_rate, encoding="LINEAR_PCM", focus
 
 Each flag is a result with `task="focus"` and `finalLabel="suspected_<label>"`, with the same time span as the utterance or segment it belongs to.
 
-`negative_tone` is scored per utterance from its behavioral embedding, so it needs the embeddings: upload with `embeddings=True`, or stream with `embeddings=True` and `level="utterance"` or `"all"`. Otherwise the API returns an error that says so.
+`negative_tone` is scored per utterance and does not need embeddings. When streaming, set `level="utterance"` or `"all"`. Audio uploaded before `negative_tone` got its own model has no score for it, so upload it again. Otherwise the API returns an error that says so.
 
 ```python
-process = client.behavioral.upload_audio(file_path="audio.wav", embeddings=True)
+process = client.behavioral.upload_audio(file_path="audio.wav")
 result = client.behavioral.wait_for_result(pid=process.pid, focus=["negative_tone"])
 
-options = StreamingOptions(sample_rate=sample_rate, encoding="LINEAR_PCM", level="all", embeddings=True, focus=["negative_tone"])
+options = StreamingOptions(sample_rate=sample_rate, encoding="LINEAR_PCM", level="all", focus=["negative_tone"])
 ```
 
 A stream's focus results are saved with its results: `get_result` returns them, and replaces them if you pass `focus`.
