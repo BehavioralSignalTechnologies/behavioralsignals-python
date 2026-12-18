@@ -31,6 +31,16 @@ def parse_args():
         action="store_true",
         help="Score the audio track without diarization, in pieces of at most 15 seconds",
     )
+    parser.add_argument(
+        "--no_store",
+        action="store_true",
+        help="Delete the file once it is processed; the results are kept",
+    )
+    parser.add_argument(
+        "--delete_after_fetch",
+        action="store_true",
+        help="Delete the job one hour after its results are first fetched",
+    )
     return parser.parse_args()
 
 
@@ -44,7 +54,10 @@ if __name__ == "__main__":
 
     # Step 2. Send the video file for processing
     upload_response = client.upload_video(
-        file_path=file_path, skip_diarization=args.skip_diarization
+        file_path=file_path,
+        skip_diarization=args.skip_diarization,
+        store=False if args.no_store else None,
+        delete_after_fetch=args.delete_after_fetch or None,
     )
     pid = upload_response.pid
     print(f"Sent video for processing! Process ID (pid): {pid}")

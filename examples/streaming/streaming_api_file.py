@@ -65,6 +65,11 @@ def parse_args():
         type=float,
         help="Send END_OF_TURN after this many seconds of silence that follows speech",
     )
+    parser.add_argument(
+        "--no_store",
+        action="store_true",
+        help="Don't save the stream's results",
+    )
 
     return parser.parse_args()
 
@@ -114,6 +119,7 @@ if __name__ == "__main__":
         if args.continuous and args.api == "behavioral"
         else None,
         embeddings=args.embeddings and args.api == "behavioral",
+        store=False if args.no_store else None,
     )
 
     if args.api == "behavioral":

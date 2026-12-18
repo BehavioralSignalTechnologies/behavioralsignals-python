@@ -372,7 +372,7 @@ Each value is a result with `task="continuous_valence"` or `"continuous_arousal"
 
 | Method | What it does |
 |---|---|
-| `upload_audio(file_path, ...)` | Uploads an audio file and returns the process, including its `pid` |
+| `upload_audio(file_path, ...)` | Uploads an audio file and returns the process, including its `pid`. All upload methods take `store` and `delete_after_fetch` (see [Choose what the API keeps](#choose-what-the-api-keeps)) |
 | `upload_s3_presigned_url(url, ...)` | Submits audio using an S3 presigned URL |
 | `wait_for_result(pid, timeout=None)` | Waits for a process to finish and returns its results. Behavioral also takes `focus` and `sensitivity` (see [Focus](#focus)), and `continuous` (see [Continuous valence and arousal](#continuous-valence-and-arousal)) |
 | `get_result(pid)` | Returns the results of a finished process. Behavioral also takes `focus`, `sensitivity` and `continuous` |
@@ -550,6 +550,7 @@ The server exposes four tools:
 Notes:
 
 - Each upload uses API credits, and files named in MCP tool calls are sent to the Behavioral Signals API.
+- Upload tools take `store` and `delete_after_fetch` (see [Choose what the API keeps](#choose-what-the-api-keeps)). With `delete_after_fetch`, the tool's own read of the results starts the hour.
 - Upload tools wait up to `wait_seconds` (45 seconds by default, 50 seconds at most). If processing takes longer, they return the process ID so the assistant can check it later with `get_result`.
 - Do not commit configuration files containing your API key.
 

@@ -40,6 +40,16 @@ def parse_args():
         action="store_true",
         help="Score the audio without diarization, in pieces of at most 15 seconds",
     )
+    parser.add_argument(
+        "--no_store",
+        action="store_true",
+        help="Delete the file once it is processed; the results are kept",
+    )
+    parser.add_argument(
+        "--delete_after_fetch",
+        action="store_true",
+        help="Delete the job one hour after its results are first fetched",
+    )
 
     parser.add_argument(
         "--focus",
@@ -76,7 +86,11 @@ if __name__ == "__main__":
     else:
         client = base_client.deepfakes
     upload_response = client.upload_audio(
-        file_path=file_path, embeddings=args.embeddings, skip_diarization=args.skip_diarization
+        file_path=file_path,
+        embeddings=args.embeddings,
+        skip_diarization=args.skip_diarization,
+        store=False if args.no_store else None,
+        delete_after_fetch=args.delete_after_fetch or None,
     )
     pid = upload_response.pid
     print(f"Sent audio for processing! Process ID (pid): {pid}")

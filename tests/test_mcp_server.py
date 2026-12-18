@@ -332,6 +332,18 @@ async def test_analyze_behavior_uploads_a_local_file(api):
     assert text.startswith("pid 7 completed. Rows 1-1 of 1.")
 
 
+async def test_upload_tools_send_what_the_api_keeps(api):
+    api.responses["wait_for_result"] = emotions(1)
+    kept = {"store": False, "delete_after_fetch": True}
+    await call("analyze_behavior", source="/data/call.wav", **kept)
+    await call("detect_deepfake", source="/data/call.wav", **kept)
+    assert api.calls[0] == ("upload_audio", {"file_path": "/data/call.wav", **kept})
+    assert api.calls[2] == (
+        "upload_audio",
+        {"file_path": "/data/call.wav", "enable_generator_detection": False, **kept},
+    )
+
+
 async def test_url_upload_sends_the_file_name_without_the_query(api):
     api.responses["wait_for_result"] = emotions(1)
     url = "https://bucket.s3.amazonaws.com/calls/my%20call.wav?X-Amz-Signature=secret"

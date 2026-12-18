@@ -47,6 +47,8 @@ Add `--continuous` to also get continuous valence and arousal for every utteranc
 python batch_api_polling.py --file_path audio.wav --output audio_results.json --continuous valence,arousal
 ```
 
+Add `--no_store` to delete the file once it is processed, or `--delete_after_fetch` to delete the job one hour after its results are first fetched. `video_deepfake_polling.py` takes the same flags, and `streaming_api_file.py` takes `--no_store`.
+
 ## Video deepfake detection
 
 The `video_deepfake_polling.py` script submits a video file to the Deepfakes API for video deepfake detection and waits for the results with `wait_for_video_result`.
