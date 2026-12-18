@@ -54,6 +54,10 @@ class StreamingOptions(BaseModel):
         description="Behavioral only. Include the behavioral embedding of each segment and utterance "
         "('features' results).",
     )
+    store: bool | None = Field(
+        default=None,
+        description="Whether the API saves the results for later retrieval. Defaults to the account's setting.",
+    )
 
     def to_pb_config(self) -> pb.AudioConfig:
         """Convert the level to a protobuf Level enum."""
@@ -74,6 +78,8 @@ class StreamingOptions(BaseModel):
             config.continuous.extend(self.continuous)
         if self.embeddings:
             config.feature_embedding = True
+        if self.store is not None:
+            config.store = self.store
         return config
 
 
@@ -97,6 +103,15 @@ class AudioUploadParams(BaseModel):
     skip_diarization: bool = Field(
         False,
         description="Score the audio without diarization, in pieces of at most 15 seconds, each one utterance",
+    )
+    store: bool | None = Field(
+        None,
+        description="Whether to keep the audio once the job ends. Defaults to the account's setting",
+    )
+    delete_after_fetch: bool | None = Field(
+        None,
+        description="Whether to delete the job one hour after its results are first fetched. "
+        "Defaults to the account's setting",
     )
 
     # Optional: Add validation for file path
@@ -130,6 +145,15 @@ class S3UrlUploadParams(BaseModel):
     skip_diarization: bool = Field(
         False,
         description="Score the audio without diarization, in pieces of at most 15 seconds, each one utterance",
+    )
+    store: bool | None = Field(
+        None,
+        description="Whether to keep the audio once the job ends. Defaults to the account's setting",
+    )
+    delete_after_fetch: bool | None = Field(
+        None,
+        description="Whether to delete the job one hour after its results are first fetched. "
+        "Defaults to the account's setting",
     )
 
     @field_validator("meta")

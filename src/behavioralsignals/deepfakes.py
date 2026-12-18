@@ -27,6 +27,8 @@ class Deepfakes(BaseClient):
         enable_generator_detection: bool = False,
         meta: str | None = None,
         skip_diarization: bool = False,
+        store: bool | None = None,
+        delete_after_fetch: bool | None = None,
     ) -> ProcessItem:
         """Uploads an audio file for processing and returns the process item.
 
@@ -39,6 +41,10 @@ class Deepfakes(BaseClient):
             skip_diarization (bool): Score the audio without diarization: it is cut into the fewest equal
                 pieces of at most 15 seconds, each scored whole as one utterance. The result has no speaker
                 split, transcript or language, and no speaker embeddings. Defaults to False.
+            store (bool, optional): Whether to keep the audio once the job ends. With False, the audio is
+                deleted when the job ends and the results are kept. Defaults to the account's setting.
+            delete_after_fetch (bool, optional): Whether to delete the job, its results and its audio one
+                hour after the results are first fetched. Defaults to the account's setting.
         Returns:
             ProcessItem: The process item containing details about the submitted process.
         """
@@ -49,6 +55,8 @@ class Deepfakes(BaseClient):
             embeddings=embeddings,
             meta=meta,
             skip_diarization=skip_diarization,
+            store=store,
+            delete_after_fetch=delete_after_fetch,
             enable_generator_detection=enable_generator_detection,
         )
 
@@ -69,6 +77,12 @@ class Deepfakes(BaseClient):
             if params.skip_diarization:
                 data["skipDiarization"] = True
 
+            if params.store is not None:
+                data["store"] = params.store
+
+            if params.delete_after_fetch is not None:
+                data["deleteAfterFetch"] = params.delete_after_fetch
+
             data = self._send_request(
                 path=f"detection/{self._client_path}processes/audio",
                 method="POST",
@@ -86,6 +100,8 @@ class Deepfakes(BaseClient):
         enable_generator_detection: bool = False,
         meta: str | None = None,
         skip_diarization: bool = False,
+        store: bool | None = None,
+        delete_after_fetch: bool | None = None,
     ) -> ProcessItem:
         """Uploads an S3 presigned url pointing to an audio file and returns the process item.
 
@@ -98,6 +114,10 @@ class Deepfakes(BaseClient):
             skip_diarization (bool): Score the audio without diarization: it is cut into the fewest equal
                 pieces of at most 15 seconds, each scored whole as one utterance. The result has no speaker
                 split, transcript or language, and no speaker embeddings. Defaults to False.
+            store (bool, optional): Whether to keep the audio once the job ends. With False, the audio is
+                deleted when the job ends and the results are kept. Defaults to the account's setting.
+            delete_after_fetch (bool, optional): Whether to delete the job, its results and its audio one
+                hour after the results are first fetched. Defaults to the account's setting.
         Returns:
             ProcessItem: The process item containing details about the submitted process.
         """
@@ -108,6 +128,8 @@ class Deepfakes(BaseClient):
             embeddings=embeddings,
             meta=meta,
             skip_diarization=skip_diarization,
+            store=store,
+            delete_after_fetch=delete_after_fetch,
             enable_generator_detection=enable_generator_detection,
         )
 
@@ -126,6 +148,12 @@ class Deepfakes(BaseClient):
 
         if params.skip_diarization:
             payload["skipDiarization"] = True
+
+        if params.store is not None:
+            payload["store"] = params.store
+
+        if params.delete_after_fetch is not None:
+            payload["deleteAfterFetch"] = params.delete_after_fetch
 
         headers = {"content-type": "application/json"}
 
@@ -248,6 +276,8 @@ class Deepfakes(BaseClient):
         enable_generator_detection: bool = False,
         meta: str | None = None,
         skip_diarization: bool = False,
+        store: bool | None = None,
+        delete_after_fetch: bool | None = None,
     ) -> ProcessItem:
         """Uploads a video file for deepfake detection and returns the process item.
 
@@ -260,6 +290,10 @@ class Deepfakes(BaseClient):
             skip_diarization (bool): Score the audio without diarization: it is cut into the fewest equal
                 pieces of at most 15 seconds, each scored whole as one utterance. The result has no speaker
                 split, transcript or language, and no speaker embeddings. Defaults to False.
+            store (bool, optional): Whether to keep the audio once the job ends. With False, the audio is
+                deleted when the job ends and the results are kept. Defaults to the account's setting.
+            delete_after_fetch (bool, optional): Whether to delete the job, its results and its audio one
+                hour after the results are first fetched. Defaults to the account's setting.
         Returns:
             ProcessItem: The process item containing details about the submitted process.
         """
@@ -270,6 +304,8 @@ class Deepfakes(BaseClient):
             embeddings=embeddings,
             meta=meta,
             skip_diarization=skip_diarization,
+            store=store,
+            delete_after_fetch=delete_after_fetch,
             enable_generator_detection=enable_generator_detection,
         )
 
@@ -290,6 +326,12 @@ class Deepfakes(BaseClient):
             if params.skip_diarization:
                 data["skipDiarization"] = True
 
+            if params.store is not None:
+                data["store"] = params.store
+
+            if params.delete_after_fetch is not None:
+                data["deleteAfterFetch"] = params.delete_after_fetch
+
             data = self._send_request(
                 path=f"detection/{self._client_path}processes/video",
                 method="POST",
@@ -307,6 +349,8 @@ class Deepfakes(BaseClient):
         enable_generator_detection: bool = False,
         meta: str | None = None,
         skip_diarization: bool = False,
+        store: bool | None = None,
+        delete_after_fetch: bool | None = None,
     ) -> ProcessItem:
         """Uploads an S3 presigned url pointing to a video file and returns the process item.
 
@@ -319,6 +363,10 @@ class Deepfakes(BaseClient):
             skip_diarization (bool): Score the audio without diarization: it is cut into the fewest equal
                 pieces of at most 15 seconds, each scored whole as one utterance. The result has no speaker
                 split, transcript or language, and no speaker embeddings. Defaults to False.
+            store (bool, optional): Whether to keep the audio once the job ends. With False, the audio is
+                deleted when the job ends and the results are kept. Defaults to the account's setting.
+            delete_after_fetch (bool, optional): Whether to delete the job, its results and its audio one
+                hour after the results are first fetched. Defaults to the account's setting.
         Returns:
             ProcessItem: The process item containing details about the submitted process.
         """
@@ -329,6 +377,8 @@ class Deepfakes(BaseClient):
             embeddings=embeddings,
             meta=meta,
             skip_diarization=skip_diarization,
+            store=store,
+            delete_after_fetch=delete_after_fetch,
             enable_generator_detection=enable_generator_detection,
         )
 
@@ -347,6 +397,12 @@ class Deepfakes(BaseClient):
 
         if params.skip_diarization:
             payload["skipDiarization"] = True
+
+        if params.store is not None:
+            payload["store"] = params.store
+
+        if params.delete_after_fetch is not None:
+            payload["deleteAfterFetch"] = params.delete_after_fetch
 
         headers = {"content-type": "application/json"}
 

@@ -52,7 +52,12 @@ server = MCPServer(
 
 
 @server.tool(structured_output=False)
-def analyze_behavior(source: str, wait_seconds: WaitSeconds = DEFAULT_WAIT) -> str:
+def analyze_behavior(
+    source: str,
+    wait_seconds: WaitSeconds = DEFAULT_WAIT,
+    store: bool | None = None,
+    delete_after_fetch: bool | None = None,
+) -> str:
     """Analyzes speech in an audio file: transcript, speakers, language, gender, age, emotion,
     positivity, strength, speaking rate, hesitation, engagement, intensity, speaking style (whispering,
     shouting, breathiness, monotony, fluency), signal quality and vocalization events (laugh, sigh, cough,
@@ -62,8 +67,12 @@ def analyze_behavior(source: str, wait_seconds: WaitSeconds = DEFAULT_WAIT) -> s
     the audio again and uses credits: to check a job you started, call get_result. If an upload
     call failed or timed out, call list_processes before uploading again; the job may have
     started. Returns the first rows of the result, or a pid if the job is still processing.
+
+    store=False: the file is deleted once processed; the results are kept.
+    delete_after_fetch=True: the job is deleted one hour after its results are first read, and
+    this tool's own read counts. Leave both unset for the account's settings.
     """
-    return _upload_and_wait("behavioral", source, wait_seconds)
+    return _upload_and_wait("behavioral", source, wait_seconds, **_kept(store, delete_after_fetch))
 
 
 @server.tool(structured_output=False)
@@ -72,6 +81,8 @@ def detect_deepfake(
     media: Literal["audio", "video"] = "audio",
     generator_detection: bool = False,
     wait_seconds: WaitSeconds = DEFAULT_WAIT,
+    store: bool | None = None,
+    delete_after_fetch: bool | None = None,
 ) -> str:
     """Detects whether speech (media="audio") or a video (media="video", experimental) is a deepfake.
 
@@ -81,10 +92,18 @@ def detect_deepfake(
     If an upload call failed or timed out, call list_processes before uploading again; the job
     may have started. Returns the first rows of the result, or a pid if the job is still
     processing.
+
+    store=False: the file is deleted once processed; the results are kept.
+    delete_after_fetch=True: the job is deleted one hour after its results are first read, and
+    this tool's own read counts. Leave both unset for the account's settings.
     """
     analysis = "deepfake_video" if media == "video" else "deepfake_audio"
     return _upload_and_wait(
-        analysis, source, wait_seconds, enable_generator_detection=generator_detection
+        analysis,
+        source,
+        wait_seconds,
+        enable_generator_detection=generator_detection,
+        **_kept(store, delete_after_fetch),
     )
 
 
@@ -184,6 +203,12 @@ def _tool_errors():
         yield
     except (ValueError, OSError, RuntimeError, BehavioralSignalsError) as error:
         raise ToolError(str(error)) from error
+
+
+def _kept(store: bool | None, delete_after_fetch: bool | None) -> dict[str, bool]:
+    """The upload options for what the API keeps; an unset one is left to the account."""
+    options = {"store": store, "delete_after_fetch": delete_after_fetch}
+    return {name: value for name, value in options.items() if value is not None}
 
 
 def _upload_and_wait(analysis: str, source: str, wait_seconds: float, **options) -> str:

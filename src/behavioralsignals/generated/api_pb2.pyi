@@ -20,7 +20,7 @@ segment: Level
 utterance: Level
 
 class AudioConfig(_message.Message):
-    __slots__ = ("encoding", "sample_rate_hertz", "level", "logits", "feature_embedding", "focus", "continuous")
+    __slots__ = ("encoding", "sample_rate_hertz", "level", "logits", "feature_embedding", "focus", "continuous", "store")
     ENCODING_FIELD_NUMBER: _ClassVar[int]
     SAMPLE_RATE_HERTZ_FIELD_NUMBER: _ClassVar[int]
     LEVEL_FIELD_NUMBER: _ClassVar[int]
@@ -28,6 +28,7 @@ class AudioConfig(_message.Message):
     FEATURE_EMBEDDING_FIELD_NUMBER: _ClassVar[int]
     FOCUS_FIELD_NUMBER: _ClassVar[int]
     CONTINUOUS_FIELD_NUMBER: _ClassVar[int]
+    STORE_FIELD_NUMBER: _ClassVar[int]
     encoding: AudioEncoding
     sample_rate_hertz: int
     level: Level
@@ -35,7 +36,8 @@ class AudioConfig(_message.Message):
     feature_embedding: bool
     focus: FocusConfig
     continuous: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, encoding: _Optional[_Union[AudioEncoding, str]] = ..., sample_rate_hertz: _Optional[int] = ..., level: _Optional[_Union[Level, str]] = ..., logits: bool = ..., feature_embedding: bool = ..., focus: _Optional[_Union[FocusConfig, _Mapping]] = ..., continuous: _Optional[_Iterable[str]] = ...) -> None: ...
+    store: bool
+    def __init__(self, encoding: _Optional[_Union[AudioEncoding, str]] = ..., sample_rate_hertz: _Optional[int] = ..., level: _Optional[_Union[Level, str]] = ..., logits: bool = ..., feature_embedding: bool = ..., focus: _Optional[_Union[FocusConfig, _Mapping]] = ..., continuous: _Optional[_Iterable[str]] = ..., store: bool = ...) -> None: ...
 
 class FocusConfig(_message.Message):
     __slots__ = ("labels", "sensitivity")

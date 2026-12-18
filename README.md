@@ -372,7 +372,7 @@ Each value is a result with `task="continuous_valence"` or `"continuous_arousal"
 
 | Method | What it does |
 |---|---|
-| `upload_audio(file_path, ...)` | Uploads an audio file and returns the process, including its `pid` |
+| `upload_audio(file_path, ...)` | Uploads an audio file and returns the process, including its `pid`. All upload methods take `store` and `delete_after_fetch` (see [Choose what the API keeps](#choose-what-the-api-keeps)) |
 | `upload_s3_presigned_url(url, ...)` | Submits audio using an S3 presigned URL |
 | `wait_for_result(pid, timeout=None)` | Waits for a process to finish and returns its results. Behavioral also takes `focus` and `sensitivity` (see [Focus](#focus)), and `continuous` (see [Continuous valence and arousal](#continuous-valence-and-arousal)) |
 | `get_result(pid)` | Returns the results of a finished process. Behavioral also takes `focus`, `sensitivity` and `continuous` |
@@ -406,6 +406,23 @@ then has status -4 (`ProcessStatus.DELETED` in `behavioralsignals.models`), and 
 raises `BehavioralSignalsError` with status code 410. With `keep_results=True`, the status and the
 results stay. Deleting a process that is still pending or processing raises
 `BehavioralSignalsError` with status code 409.
+
+### Choose what the API keeps
+
+By default your account's settings apply. A request can change them:
+
+```python
+# Batch: delete the audio when the job ends, keep the results
+process = client.behavioral.upload_audio(file_path="audio.wav", store=False)
+# Batch: delete the job one hour after you first get its results
+process = client.behavioral.upload_audio(file_path="audio.wav", delete_after_fetch=True)
+# Streaming: don't save the results
+options = StreamingOptions(sample_rate=16000, encoding="LINEAR_PCM", store=False)
+```
+
+The upload methods of `client.deepfakes` take the same two arguments. Getting the results of a
+stream that was not saved, or of a job deleted after its fetch, raises `BehavioralSignalsError`
+with status code 410.
 
 ## Timeouts and Error Handling
 
@@ -533,6 +550,7 @@ The server exposes four tools:
 Notes:
 
 - Each upload uses API credits, and files named in MCP tool calls are sent to the Behavioral Signals API.
+- Upload tools take `store` and `delete_after_fetch` (see [Choose what the API keeps](#choose-what-the-api-keeps)). With `delete_after_fetch`, the tool's own read of the results starts the hour.
 - Upload tools wait up to `wait_seconds` (45 seconds by default, 50 seconds at most). If processing takes longer, they return the process ID so the assistant can check it later with `get_result`.
 - Do not commit configuration files containing your API key.
 
