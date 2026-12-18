@@ -407,6 +407,23 @@ raises `BehavioralSignalsError` with status code 410. With `keep_results=True`, 
 results stay. Deleting a process that is still pending or processing raises
 `BehavioralSignalsError` with status code 409.
 
+### Choose what the API keeps
+
+By default your account's settings apply. A request can change them:
+
+```python
+# Batch: delete the audio when the job ends, keep the results
+process = client.behavioral.upload_audio(file_path="audio.wav", store=False)
+# Batch: delete the job one hour after you first get its results
+process = client.behavioral.upload_audio(file_path="audio.wav", delete_after_fetch=True)
+# Streaming: don't save the results
+options = StreamingOptions(sample_rate=16000, encoding="LINEAR_PCM", store=False)
+```
+
+The upload methods of `client.deepfakes` take the same two arguments. Getting the results of a
+stream that was not saved, or of a job deleted after its fetch, raises `BehavioralSignalsError`
+with status code 410.
+
 ## Timeouts and Error Handling
 
 ### Batch API

@@ -46,6 +46,9 @@ message AudioConfig {
 
     // If specified, also return a "continuous_<name>" result with a score in [-1, 1]. One or more of: valence, arousal
     repeated string continuous = 7;
+
+    // Whether to save the results for later retrieval. If not set, the client's setting applies.
+    optional bool store = 8;
 }
 
 message FocusConfig {

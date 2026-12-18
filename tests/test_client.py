@@ -551,6 +551,44 @@ def test_url_uploads_send_skip_diarization_when_set(monkeypatch, upload):
 
 
 @pytest.mark.parametrize(
+    "upload",
+    [
+        lambda client, file, **kw: client.behavioral.upload_audio(file_path=file, **kw),
+        lambda client, file, **kw: client.deepfakes.upload_audio(file_path=file, **kw),
+        lambda client, file, **kw: client.deepfakes.upload_video(file_path=file, **kw),
+    ],
+    ids=["behavioral-audio", "deepfakes-audio", "deepfakes-video"],
+)
+def test_file_uploads_send_store_and_delete_after_fetch_only_when_set(
+    monkeypatch, audio_file, upload
+):
+    calls = fake_requests(monkeypatch)
+    upload(Client(cid="1", api_key="k"), audio_file)
+    assert "store" not in calls[-1].data and "deleteAfterFetch" not in calls[-1].data
+    upload(Client(cid="1", api_key="k"), audio_file, store=False, delete_after_fetch=True)
+    assert calls[-1].data["store"] is False
+    assert calls[-1].data["deleteAfterFetch"] is True
+
+
+@pytest.mark.parametrize(
+    "upload",
+    [
+        lambda client, **kw: client.behavioral.upload_s3_presigned_url(url=S3_URL, **kw),
+        lambda client, **kw: client.deepfakes.upload_s3_presigned_url(url=S3_URL, **kw),
+        lambda client, **kw: client.deepfakes.upload_s3_presigned_video_url(url=S3_URL, **kw),
+    ],
+    ids=["behavioral-url", "deepfakes-url", "deepfakes-video-url"],
+)
+def test_url_uploads_send_store_and_delete_after_fetch_only_when_set(monkeypatch, upload):
+    calls = fake_requests(monkeypatch)
+    upload(Client(cid="1", api_key="k"))
+    assert "store" not in calls[-1].json and "deleteAfterFetch" not in calls[-1].json
+    upload(Client(cid="1", api_key="k"), store=False, delete_after_fetch=True)
+    assert calls[-1].json["store"] is False
+    assert calls[-1].json["deleteAfterFetch"] is True
+
+
+@pytest.mark.parametrize(
     ("get_process", "path"),
     [
         (lambda client: client.behavioral.get_process(pid=7), "clients/1/processes/7"),

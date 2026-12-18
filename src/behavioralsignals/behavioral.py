@@ -25,6 +25,8 @@ class Behavioral(BaseClient):
         embeddings: bool = False,
         meta: str | None = None,
         skip_diarization: bool = False,
+        store: bool | None = None,
+        delete_after_fetch: bool | None = None,
     ) -> ProcessItem:
         """Uploads an audio file for processing and returns the process item.
 
@@ -36,6 +38,10 @@ class Behavioral(BaseClient):
             skip_diarization (bool): Score the audio without diarization: it is cut into the fewest equal
                 pieces of at most 15 seconds, each scored whole as one utterance. The result has no speaker
                 split, transcript or language, and no speaker embeddings. Defaults to False.
+            store (bool, optional): Whether to keep the audio once the job ends. With False, the audio is
+                deleted when the job ends and the results are kept. Defaults to the account's setting.
+            delete_after_fetch (bool, optional): Whether to delete the job, its results and its audio one
+                hour after the results are first fetched. Defaults to the account's setting.
         Returns:
             ProcessItem: The process item containing details about the submitted process.
         """
@@ -46,6 +52,8 @@ class Behavioral(BaseClient):
             embeddings=embeddings,
             meta=meta,
             skip_diarization=skip_diarization,
+            store=store,
+            delete_after_fetch=delete_after_fetch,
         )
 
         # Use provided name or default to filename
@@ -60,6 +68,12 @@ class Behavioral(BaseClient):
 
             if params.skip_diarization:
                 data["skipDiarization"] = True
+
+            if params.store is not None:
+                data["store"] = params.store
+
+            if params.delete_after_fetch is not None:
+                data["deleteAfterFetch"] = params.delete_after_fetch
 
             data = self._send_request(
                 path=f"{self._client_path}processes/audio",
@@ -77,6 +91,8 @@ class Behavioral(BaseClient):
         embeddings: bool = False,
         meta: str | None = None,
         skip_diarization: bool = False,
+        store: bool | None = None,
+        delete_after_fetch: bool | None = None,
     ) -> ProcessItem:
         """Uploads an S3 presigned url pointing to an audio file and returns the process item.
 
@@ -88,6 +104,10 @@ class Behavioral(BaseClient):
             skip_diarization (bool): Score the audio without diarization: it is cut into the fewest equal
                 pieces of at most 15 seconds, each scored whole as one utterance. The result has no speaker
                 split, transcript or language, and no speaker embeddings. Defaults to False.
+            store (bool, optional): Whether to keep the audio once the job ends. With False, the audio is
+                deleted when the job ends and the results are kept. Defaults to the account's setting.
+            delete_after_fetch (bool, optional): Whether to delete the job, its results and its audio one
+                hour after the results are first fetched. Defaults to the account's setting.
         Returns:
             ProcessItem: The process item containing details about the submitted process.
         """
@@ -98,6 +118,8 @@ class Behavioral(BaseClient):
             embeddings=embeddings,
             meta=meta,
             skip_diarization=skip_diarization,
+            store=store,
+            delete_after_fetch=delete_after_fetch,
         )
 
         # Use provided name or default to filename
@@ -110,6 +132,12 @@ class Behavioral(BaseClient):
 
         if params.skip_diarization:
             payload["skipDiarization"] = True
+
+        if params.store is not None:
+            payload["store"] = params.store
+
+        if params.delete_after_fetch is not None:
+            payload["deleteAfterFetch"] = params.delete_after_fetch
 
         headers = {"content-type": "application/json"}
 

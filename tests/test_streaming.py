@@ -139,6 +139,12 @@ def test_streaming_sends_feature_embedding_only_when_asked():
     assert config.feature_embedding
 
 
+def test_streaming_sends_store_only_when_set():
+    assert not StreamingOptions(encoding="LINEAR_PCM").to_pb_config().HasField("store")
+    config = StreamingOptions(encoding="LINEAR_PCM", store=False).to_pb_config()
+    assert config.HasField("store") and config.store is False
+
+
 def test_streaming_sends_continuous_only_when_asked():
     assert list(StreamingOptions(encoding="LINEAR_PCM").to_pb_config().continuous) == []
     config = StreamingOptions(
