@@ -6,14 +6,14 @@
 |--------------------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
 | src/behavioralsignals/\_\_init\_\_.py  |       11 |        0 |        0 |        0 |    100% |           |
 | src/behavioralsignals/base.py          |      123 |        1 |       38 |        1 |     99% |       194 |
-| src/behavioralsignals/behavioral.py    |       62 |        2 |       16 |        2 |     95% |   59, 109 |
+| src/behavioralsignals/behavioral.py    |       70 |        2 |       24 |        2 |     96% |   67, 131 |
 | src/behavioralsignals/client.py        |       21 |        0 |        4 |        0 |    100% |           |
 | src/behavioralsignals/configuration.py |       21 |        1 |        4 |        1 |     92% |        26 |
-| src/behavioralsignals/deepfakes.py     |       95 |        4 |       20 |        4 |     93% |67, 125, 288, 346 |
-| src/behavioralsignals/mcp\_server.py   |      154 |        4 |       28 |        2 |     97% |21-22, 156-\>167, 172, 335 |
-| src/behavioralsignals/models.py        |      193 |       14 |       18 |        3 |     92% |107, 114-117, 139-142, 188, 192, 242, 253-254 |
+| src/behavioralsignals/deepfakes.py     |      111 |        4 |       36 |        4 |     95% |75, 147, 324, 396 |
+| src/behavioralsignals/mcp\_server.py   |      157 |        4 |       28 |        2 |     97% |21-22, 175-\>186, 191, 360 |
+| src/behavioralsignals/models.py        |      200 |       14 |       20 |        3 |     92% |122, 129-132, 163-166, 212, 216, 266, 277-278 |
 | src/behavioralsignals/utils.py         |       19 |        0 |        4 |        0 |    100% |           |
-| **TOTAL**                              |  **699** |   **26** |  **132** |   **13** | **95%** |           |
+| **TOTAL**                              |  **733** |   **26** |  **158** |   **13** | **96%** |           |
 
 
 ## Setup coverage badge
