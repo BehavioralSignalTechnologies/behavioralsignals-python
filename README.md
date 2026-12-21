@@ -337,7 +337,7 @@ options = StreamingOptions(sample_rate=sample_rate, encoding="LINEAR_PCM", focus
 
 Each flag is a result with `task="focus"` and `finalLabel="suspected_<label>"`, with the same time span as the utterance or segment it belongs to.
 
-`negative_tone` is scored per utterance and does not need embeddings. When streaming, set `level="utterance"` or `"all"`. Audio uploaded before `negative_tone` got its own model has no score for it, so upload it again. Otherwise the API returns an error that says so.
+`negative_tone` is scored by a model of its own and does not need embeddings. When streaming, it works with every `level` and flags segments and utterances. Audio uploaded before `negative_tone` got its own model has no score for it, so upload it again; the API returns an error that says so.
 
 ```python
 process = client.behavioral.upload_audio(file_path="audio.wav")
