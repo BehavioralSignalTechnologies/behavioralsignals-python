@@ -388,6 +388,8 @@ Each value is a result with `task="continuous_valence"` or `"continuous_arousal"
 | `list_video_processes(...)` | Deepfakes only: lists video processes |
 | `delete_video_process(pid, keep_results=False)` | Deepfakes only: deletes a finished video process |
 
+Audio uploads accept WAV, MP3, FLAC, OGG (Vorbis or Opus), Opus and M4A (AAC) files.
+
 `behavioralsignals.utils` also has two helpers: `make_audio_stream(file_path, chunk_size=0.25)` turns an audio file into chunks for `stream_audio()`, and `print_results(items)` prints result rows as shown in [Analyze audio](#analyze-audio).
 
 For detailed parameters and result schemas, see the [full API documentation](https://docs.behavioralsignals.com/).
