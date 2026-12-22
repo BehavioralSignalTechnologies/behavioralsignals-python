@@ -376,7 +376,7 @@ Each value is a result with `task="continuous_valence"` or `"continuous_arousal"
 | `upload_s3_presigned_url(url, ...)` | Submits audio using an S3 presigned URL |
 | `wait_for_result(pid, timeout=None)` | Waits for a process to finish and returns its results. Behavioral also takes `focus` and `sensitivity` (see [Focus](#focus)), and `continuous` (see [Continuous valence and arousal](#continuous-valence-and-arousal)) |
 | `get_result(pid)` | Returns the results of a finished process. Behavioral also takes `focus`, `sensitivity` and `continuous` |
-| `get_process(pid)` | Returns a process and its current status. Once a batch job is completed, the returned `ProcessItem` has `processing_seconds` (how long the server worked on it, without upload, queueing and polling) and `completed_at` |
+| `get_process(pid)` | Returns a process and its current status |
 | `list_processes(...)` | Lists audio processes |
 | `delete_process(pid, keep_results=False)` | Deletes a finished process: its stored file and, unless `keep_results=True`, its results (see [Delete a process](#delete-a-process)) |
 | `stream_audio(audio_stream, options)` | Streams audio and yields results as they arrive. The iterator can also yield `END_OF_TURN` when the caller's turn has ended (see [Streaming](#streaming)). Call `cancel()` on what it returns to stop the stream |
@@ -387,6 +387,8 @@ Each value is a result with `task="continuous_valence"` or `"continuous_arousal"
 | `get_video_process(pid)` | Deepfakes only: returns a video process and its status |
 | `list_video_processes(...)` | Deepfakes only: lists video processes |
 | `delete_video_process(pid, keep_results=False)` | Deepfakes only: deletes a finished video process |
+
+Once a batch job is completed, its `ProcessItem` has `processing_seconds` (how long the server worked on it, without upload, queueing and polling) and `completed_at`. This holds for the process that `get_process` and `get_video_process` return, and for each process in the lists that `list_processes` and `list_video_processes` return.
 
 `behavioralsignals.utils` also has two helpers: `make_audio_stream(file_path, chunk_size=0.25)` turns an audio file into chunks for `stream_audio()`, and `print_results(items)` prints result rows as shown in [Analyze audio](#analyze-audio).
 
