@@ -197,6 +197,13 @@ class ProcessItem(BaseModel):
         None,
         description="date and time the request for processing was inserted into the system",
     )
+    completed_at: datetime_aliased | None = Field(
+        None, description="date and time the batch job completed"
+    )
+    processing_seconds: float | None = Field(
+        None,
+        description="Seconds the server spent processing the batch job, without upload, queueing and polling. Set on completed batch jobs.",
+    )
     meta: str | None = Field(None, description="A JSON string containing additional metadata")
 
     @property
