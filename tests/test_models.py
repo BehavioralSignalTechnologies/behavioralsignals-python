@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import pytest
 
 from behavioralsignals.models import ResultItem, ProcessItem, ProcessListResponse
@@ -60,3 +62,23 @@ def test_diarization_result_with_overlap():
 def test_diarization_result_without_overlap_has_no_overlap_fields():
     item = ResultItem.model_validate({"task": "diarization", "finalLabel": "SPEAKER_00"})
     assert not {"overlapDuration", "overlapRatio", "overlapSegments"} & set(item.model_dump())
+
+
+def test_completed_process_has_its_processing_time():
+    process = ProcessItem.model_validate(
+        {
+            "pid": 7,
+            "status": 2,
+            "processing_seconds": 12.5,
+            "completed_at": "2026-01-05T10:00:03.5",
+        }
+    )
+    assert isinstance(process.processing_seconds, float)
+    assert process.processing_seconds == pytest.approx(12.5)
+    assert process.completed_at == datetime(2026, 1, 5, 10, 0, 3, 500000)
+
+
+def test_process_without_processing_time():
+    process = ProcessItem.model_validate({"pid": 7})
+    assert process.processing_seconds is None
+    assert process.completed_at is None
