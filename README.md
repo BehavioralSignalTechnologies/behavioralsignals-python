@@ -388,7 +388,7 @@ Each value is a result with `task="continuous_valence"` or `"continuous_arousal"
 | `list_video_processes(...)` | Deepfakes only: lists video processes |
 | `delete_video_process(pid, keep_results=False)` | Deepfakes only: deletes a finished video process |
 
-Once a batch job is completed, its `ProcessItem` has `processing_seconds` (how long the server worked on it, without upload, queueing and polling) and `completed_at`. This holds for the process that `get_process` and `get_video_process` return, and for each process in the lists that `list_processes` and `list_video_processes` return.
+Once a batch job is completed, its `ProcessItem` has `processing_seconds` (how long the server worked on it, without upload, queueing and polling) and `completed_at`. This holds for the process that `get_process` and `get_video_process` return, and for each process in the lists that `list_processes` and `list_video_processes` return. Both are `None` for a job that has not completed, and for a job that completed before the API introduced these fields.
 
 `behavioralsignals.utils` also has two helpers: `make_audio_stream(file_path, chunk_size=0.25)` turns an audio file into chunks for `stream_audio()`, and `print_results(items)` prints result rows as shown in [Analyze audio](#analyze-audio).
 
